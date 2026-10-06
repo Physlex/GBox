@@ -3,6 +3,7 @@ module;
 #include <array>
 #include <cstddef>
 #include <type_traits>
+#include <utility>
 
 export module gbox.ring:owned;
 
@@ -59,20 +60,20 @@ class OwnedStorage
             return Err(policy::Error::Dequeue);
         }
 
-        auto res = this->storage_[this->reader_];
+        auto res = std::move(this->storage_[this->reader_]);
         this->reader_ = (this->reader_ + 1) % C;
         --this->count_;
 
-        return Ok(res);
+        return Ok(std::move(res));
     }
 
-    policy::Result<void> push_impl(const T value) {
+    policy::Result<void> push_impl(T &&value) {
         [[unlikely]]
         if (this->count_ == C) {
             return Err(policy::Error::Enqueue);
         }
 
-        this->storage_[this->writer_] = value;
+        this->storage_[this->writer_] = std::move(value);
         this->writer_ = (this->writer_ + 1) % C;
         ++this->count_;
 

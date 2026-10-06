@@ -2,7 +2,35 @@
 
 #include <gtest/gtest.h>
 
+#include <utility>
+
 import gbox.ring;
+
+namespace {
+
+/// A payload which can be moved but never copied, and which reads empty once moved from
+struct Token {
+    static constexpr int EMPTY = 0;
+
+    int value = EMPTY;
+
+    Token() = default;
+    explicit Token(int v) : value(v) {}
+
+    Token(const Token &) = delete;
+    Token &operator=(const Token &) = delete;
+
+    Token(Token &&other) noexcept : value(std::exchange(other.value, EMPTY)) {}
+
+    Token &operator=(Token &&other) noexcept {
+        this->value = std::exchange(other.value, EMPTY);
+        return *this;
+    }
+
+    ~Token() = default;
+};
+
+}  // namespace
 
 TEST(ringErrorVariants, ringTests) {
     ASSERT_NE(ring::Error::Enqueue, ring::Error::Dequeue);

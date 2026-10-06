@@ -1,5 +1,6 @@
 module;
 
+#include <concepts>
 #include <cstddef>
 #include <cstdint>
 #include <utility>
@@ -33,9 +34,20 @@ class Ring {
     /// This method enqueues a single element to the end of a ring buffer
     ///
     /// ## Error
-    /// Returns an Enqueue error on failure to push
-    Result<void> push(const T value) {
+    /// Returns an Enqueue error on failure to push, leaving the value unmoved
+    Result<void> push(T &&value) {
         return static_cast<Self *>(this)->push_impl(std::move(value));
+    }
+
+    /// Copying mirror of [`push`], for element types which can be copied
+    ///
+    /// ## Error
+    /// Returns an Enqueue error on failure to push
+    Result<void> push(const T &value)
+        requires std::copy_constructible<T>
+    {
+        T copy = value;
+        return static_cast<Self *>(this)->push_impl(std::move(copy));
     }
 
     /// Return the last-recent element pushed onto the ring buffer
