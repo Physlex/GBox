@@ -20,8 +20,8 @@ export module gbox.cell:static_cell;
 import gbox.core;
 import gbox.funky;
 
+using memory::Immortal;
 using memory::Pinned;
-using memory::Static;
 using memory::StaticRef;
 using option::None;
 using option::Option;
@@ -91,14 +91,14 @@ class StaticCell final : public For<StaticCell<T>, Where<Pinned<Self>>> {
             return Err(Error::Locked);
         }
 
-        this->inner_ = Some(Static<T>(std::move(value)));
+        this->inner_ = Some(Immortal<T>(std::move(value)));
         return Ok(StaticRef<T>(this->inner_.as_mut()));
     }
 
   private:
     StaticCell() : inner_(None()) {}
-
-    Option<Static<T>> inner_;
+    Option<Immortal<T>>
+        inner_;  // TODO: Refactor into some kind of `MaybeUninit` equivalent...
 };
 
 }  // namespace static_cell

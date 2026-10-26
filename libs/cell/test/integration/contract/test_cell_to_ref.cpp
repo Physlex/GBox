@@ -22,12 +22,12 @@ TEST(cellRefPointsIntoCell, cellRefContractTests) {
     auto &slot = cell::StaticCell<Probe>::make();
 
     auto ref = slot.init(Probe(1)).assume_ok();
-    Probe *settled = &ref.get();
+    Probe *settled = &*ref;
 
     ref->value = MUTATED_ID;
 
-    ASSERT_EQ(settled, &ref.get());
-    ASSERT_EQ(MUTATED_ID, ref.get().value);
+    ASSERT_EQ(settled, &*ref);
+    ASSERT_EQ(MUTATED_ID, ref->value);
 }
 
 /// Verify the reference survives being moved on, still naming the value the cell settled
@@ -35,12 +35,12 @@ TEST(cellRefSurvivesMove, cellRefContractTests) {
     auto &slot = cell::StaticCell<Probe>::make();
 
     auto ref = slot.init(Probe(4)).assume_ok();
-    Probe *settled = &ref.get();
+    Probe *settled = &*ref;
 
     auto moved = std::move(ref);
 
-    ASSERT_EQ(settled, &moved.get());
-    ASSERT_EQ(4, moved.get().value);
+    ASSERT_EQ(settled, &*moved);
+    ASSERT_EQ(4, moved->value);
 }
 
 /// Verify a refused claim hands back no reference, leaving the settled one alone
@@ -50,12 +50,12 @@ TEST(cellRefUnaffectedByRefusedClaim, cellRefContractTests) {
     auto &slot = cell::StaticCell<Probe>::make();
 
     auto ref = slot.init(Probe(SETTLED_ID)).assume_ok();
-    Probe *settled = &ref.get();
+    Probe *settled = &*ref;
 
     ASSERT_TRUE(slot.init(Probe(MUTATED_ID)).is_err());
 
-    ASSERT_EQ(settled, &ref.get());
-    ASSERT_EQ(SETTLED_ID, ref.get().value);
+    ASSERT_EQ(settled, &*ref);
+    ASSERT_EQ(SETTLED_ID, ref->value);
 
     // A refused claim never takes the value it was offered, so that value dies with the
     // caller's expression. The value the cell settled is left alone.

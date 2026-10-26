@@ -34,7 +34,7 @@ TEST(cellInitOnce, cellTests) {
     ASSERT_TRUE(claim.is_ok());
 
     auto ref = std::move(claim).assume_ok();
-    ASSERT_EQ(CLAIMED_ID, ref.get().value);
+    ASSERT_EQ(CLAIMED_ID, ref->value);
 }
 
 /// Verify a claimed cell refuses every later claim
@@ -58,7 +58,7 @@ TEST(cellLockedKeepsValue, cellTests) {
     auto refused = slot.init(Probe(2));
     ASSERT_TRUE(refused.is_err());
 
-    ASSERT_EQ(1, ref.get().value);
+    ASSERT_EQ(1, ref->value);
 }
 
 /// Verify claiming a cell destroys nothing it was given
@@ -68,7 +68,7 @@ TEST(cellNoDestructor, cellTests) {
     auto &slot = cell::StaticCell<Probe>::make();
     auto ref = slot.init(Probe(3)).assume_ok();
 
-    ASSERT_EQ(3, ref.get().value);
+    ASSERT_EQ(3, ref->value);
     ASSERT_EQ(0, Probe::destroyed);
 }
 

@@ -19,13 +19,13 @@ constexpr int LANDED_ID = 6;
 TEST(staticSurvivesOptionLanding, staticOptionContractTests) {
     Probe::destroyed = 0;
 
-    auto slot = option::Option<memory::Static<Probe>>(option::None());
-    slot = option::Some(memory::Static<Probe>(LANDED_ID));
+    auto slot = option::Option<memory::Immortal<Probe>>(option::None());
+    slot = option::Some(memory::Immortal<Probe>(LANDED_ID));
 
     ASSERT_TRUE(slot.is_some());
 
-    auto ref = memory::StaticRef<Probe>(slot.as_mut());
+    auto ref = memory::StaticRef<Probe>::leak(std::move(slot.as_mut()));
 
-    ASSERT_EQ(LANDED_ID, ref.get().value);
+    ASSERT_EQ(LANDED_ID, ref->value);
     ASSERT_EQ(0, Probe::destroyed);
 }

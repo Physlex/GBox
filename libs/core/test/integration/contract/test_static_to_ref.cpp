@@ -18,11 +18,11 @@ constexpr int MUTATED_ID = 8;
 
 /// Verify a reference observes the value its storage holds rather than a copy of it
 TEST(staticRefObservesStorage, staticRefContractTests) {
-    auto held = memory::Static<Probe>(HELD_ID);
-    auto ref = memory::StaticRef<Probe>(held);
+    auto held = memory::Immortal<Probe>(HELD_ID);
+    auto ref = memory::StaticRef<Probe>::leak(std::move(held));
 
     ref->value = MUTATED_ID;
 
-    ASSERT_EQ(&held.get(), &ref.get());
-    ASSERT_EQ(MUTATED_ID, held.get().value);
+    ASSERT_EQ(&*held, &*ref);
+    ASSERT_EQ(MUTATED_ID, held->value);
 }

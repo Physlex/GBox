@@ -29,6 +29,7 @@ let
       -cppcoreguidelines-pro-bounds-pointer-arithmetic,
       -cppcoreguidelines-pro-bounds-constant-array-index,
       -cppcoreguidelines-pro-type-union-access,
+      -cppcoreguidelines-pro-type-reinterpret-cast,
       -cppcoreguidelines-special-member-functions,
       -readability-redundant-declaration,
       -cppcoreguidelines-non-private-member-variables-in-classes,
