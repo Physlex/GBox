@@ -72,6 +72,16 @@ class Immortal final : public For<Immortal<T>, Where<memory::MoveOnly<Self>>> {
         requires std::constructible_from<T, Args...>
     explicit constexpr Immortal(Args &&...args) : impl_(std::forward<Args>(args)...) {}
 
+    /// Constructs a value from the one another `Immortal` holds
+    Immortal(Immortal &&other) noexcept(std::is_nothrow_move_constructible_v<T>)
+        : impl_(std::move(*other)) {}
+
+    /// Overwrites the held value with the one another `Immortal` holds
+    Immortal &operator=(Immortal &&other) noexcept(std::is_nothrow_move_assignable_v<T>) {
+        **this = std::move(*other);
+        return *this;
+    }
+
     /// Borrows the held value mutably
     T &operator*() { return *this->impl_.get(); }
 

@@ -92,13 +92,14 @@ class StaticCell final : public For<StaticCell<T>, Where<Pinned<Self>>> {
         }
 
         this->inner_ = Some(Immortal<T>(std::move(value)));
-        return Ok(StaticRef<T>(this->inner_.as_mut()));
+        return Ok(StaticRef<T>::leak(std::move(this->inner_.as_mut())));
     }
 
   private:
     StaticCell() : inner_(None()) {}
-    Option<Immortal<T>>
-        inner_;  // TODO: Refactor into some kind of `MaybeUninit` equivalent...
+
+    // TODO: Refactor into some kind of `MaybeUninit` equivalent...
+    Option<Immortal<T>> inner_;
 };
 
 }  // namespace static_cell
