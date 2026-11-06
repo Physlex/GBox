@@ -18,6 +18,8 @@ using result::Err;
 using result::Ok;
 using result::Result;
 
+export namespace executor {
+
 /// This class implements a deferred execution evaluator, or "executor"
 ///
 /// ## Usage
@@ -63,3 +65,5 @@ class Executor {
   private:
     RingBuffer<Task, N> queue_;
 };
+
+}  // namespace executor

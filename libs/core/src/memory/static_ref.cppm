@@ -31,7 +31,7 @@ class StaticRef final : public For<StaticRef<T>, Where<memory::MoveOnly<Self>>> 
     ///
     /// Converts the associated type `U` into an `Immortal<U>`, denoting that the type's
     /// deconstructor will never be invoked
-    static StaticRef leak(Immortal<T> &&value) { return StaticRef(&*value); }
+    static StaticRef leak(Immortal<T> &&value) { return StaticRef(&*std::move(value)); }
 
     /// Construct a static reference of type `U`, ensuring that the underlying type is
     /// static in lifetime duration

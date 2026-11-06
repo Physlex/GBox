@@ -9,15 +9,20 @@
 #include <stdint.h>
 #include <stdio.h>
 
+#include <cstddef>
 #include <utility>
 
 import gbox.core;
+import gbox.cell;
 import gbox.funky;
 import gbox.runtime;
 
+using cell::StaticCell;
+using fn::Thunk;
 using result::Err;
 using result::Ok;
 using result::Result;
+using runtime::Executor;
 
 /// Error cases for the demonstration below.
 enum class Error : uint8_t {
@@ -34,6 +39,13 @@ static Result<int32_t, Error> doubled(int32_t value) {
     return Ok(value * 2);
 }
 
+/// This should really be something that can be automatically "reinterpreted"
+/// and type-specified
+[[clang::annotate("task")]]
+static inline void hello_msg(const char *msg) {
+    printf("Hello, world! Message: %s\n", msg);
+}
+
 int32_t main(int32_t argc, char **argv) {
     auto valid = doubled(21);
     auto erroneous = doubled(-1);
@@ -41,57 +53,39 @@ int32_t main(int32_t argc, char **argv) {
     printf("doubled: %d\n", std::move(valid).assume_ok());
     printf("negative is erroneous: %s\n", erroneous.is_err() ? "yes" : "no");
 
-    return 0;
-}
+    // TODO: Tasks reach the executor directly until the runtime grows a channel.
+    constexpr std::size_t MAX_TASKS = 8;
+    Executor<MAX_TASKS> kernel;
 
-// TODO: Restore the executor demonstration below once the runtime supports it. The pool
-// is currently a skeleton: `ExecutionPool::generate_handle`, `ExecutionPool::drain`, and
-// `ExecutionChannel::schedule_impl` are declared with no definition, `ExecutionPool` is
-// not exported from `gbox.runtime`, and it takes a task signature alongside its capacity.
+    auto first = [] { hello_msg("420"); };
+    using First = Thunk<decltype(first), void>;
 
-/// This should really be something that can be automatically "reinterpreted"
-/// and type-specified
-[[clang::annotate("task")]]
-static inline void hello_msg(const char *msg) {
-    printf("Hello, world! Message: %s\n", msg);
-    return;
-}
+    auto first_ref = StaticCell<First>::make().init(First(first));
+    if (first_ref.is_err()) {
+        printf("ERROR: Task 0 failed to settle\n");
+        return 1;
+    }
 
-/// Meanwhile, this will be the original "main", which is generated via
-/// attribute
-[[clang::annotate("executor")]]
-void user_main(executor::ExecutionChannel &&scheduler) {
-    // That way task scheduling such as this is relatively simple.
-
-    const auto task_1_res = scheduler.run_once([&]() { hello_msg("420"); });
-    if (task_1_res.is_err()) {
+    if (kernel.enqueue(std::move(first_ref).assume_ok()).is_err()) {
         printf("ERROR: Task 0 failed to enqueue\n");
-        return;
+        return 1;
     }
 
-    const auto task_2_res = scheduler.run_once([&]() { hello_msg("67"); });
-    if (task_2_res.is_err()) {
+    auto second = [] { hello_msg("67"); };
+    using Second = Thunk<decltype(second), void>;
+
+    auto second_ref = StaticCell<Second>::make().init(Second(second));
+    if (second_ref.is_err()) {
+        printf("ERROR: Task 1 failed to settle\n");
+        return 1;
+    }
+
+    if (kernel.enqueue(std::move(second_ref).assume_ok()).is_err()) {
         printf("ERROR: Task 1 failed to enqueue\n");
-        return;
+        return 1;
     }
 
-    // And we don't really need to run any task, the one's queued just
-    // "magically run"
+    kernel.run_to_completion();
 
-    // TODO: Currently doesn't do anything except yield to the scheduler.
-    //       Honestly, the runtime is currently: "async without await"
-    return;
-}
-
-static cell::StaticCell<executor::ExecutionPool> POOL_CELL();
-
-/// In theory, this will eventually be generated boilerplate for the "true"
-/// entrypoint
-int32_t main(int32_t argc, char **argv) {
-    constexpr std::size_t MAX_TASKS = 1024;
-    auto pool = POOL_CELL.init(std::move(executor::ExecutionPool<MAX_TASKS>()));
-    auto scheduler = pool.generate_handle();
-    scheduler.schedule([&scheduler]() { user_main(scheduler); });
-
-    return pool.drain();
+    return 0;
 }
