@@ -8,10 +8,8 @@ module;
 //! like a "leak" and never invokes the destructor. Usefull when you want to avoid certain
 //! effects.
 
-#include <array>
 #include <concepts>
 #include <memory>
-#include <new>
 #include <type_traits>
 #include <utility>
 
@@ -19,6 +17,7 @@ export module gbox.core.memory:immortal;
 
 import gbox.core.mixins;
 import :policies;
+import :undefined;
 
 export namespace immortal {
 
@@ -32,7 +31,7 @@ class Immortal final : public For<Immortal<T>, Where<memory::MoveOnly<Self>>> {
     class DirectImpl {
       public:
         template <typename... Args>
-        explicit constexpr DirectImpl(Args &&...args)
+        explicit constexpr DirectImpl(std::in_place_t /*tag*/, Args &&...args)
             : value_(std::forward<Args>(args)...) {}
 
         T *get() { return &this->value_; }
@@ -42,39 +41,23 @@ class Immortal final : public For<Immortal<T>, Where<memory::MoveOnly<Self>>> {
         T value_;
     };
 
-    /// "Erases" the lifetime of some type which has a destructor, by placing it in a
-    /// byte array and removing the class annotation until called upon via "get" or
-    /// related
-    class PlacementImpl {
-      public:
-        template <typename... Args>
-        explicit PlacementImpl(Args &&...args) {
-            ::new (static_cast<void *>(&this->space_)) T(std::forward<Args>(args)...);
-        }
-
-        T *get() { return std::launder(reinterpret_cast<T *>(&this->space_)); }
-
-        const T *get() const {
-            return std::launder(reinterpret_cast<const T *>(&this->space_));
-        }
-
-      private:
-        alignas(T) std::array<unsigned char, sizeof(T)> space_;
-    };
-
     /// Compile-time constructor factory type dependent on the context of construction
+    ///
+    /// A type with a destructor is "erased" into an [`Undefined`] byte-buffer, which
+    /// never invokes it.
     using Storage = std::conditional_t<
-        std::is_trivially_destructible_v<T>, DirectImpl, PlacementImpl>;
+        std::is_trivially_destructible_v<T>, DirectImpl, undefined::Undefined<T>>;
 
   public:
     /// Emplace constructor for the underlying type `T`
     template <typename... Args>
         requires std::constructible_from<T, Args...>
-    explicit constexpr Immortal(Args &&...args) : impl_(std::forward<Args>(args)...) {}
+    explicit constexpr Immortal(Args &&...args)
+        : impl_(std::in_place, std::forward<Args>(args)...) {}
 
     /// Constructs a value from the one another `Immortal` holds
     Immortal(Immortal &&other) noexcept(std::is_nothrow_move_constructible_v<T>)
-        : impl_(std::move(*other)) {}
+        : impl_(std::in_place, std::move(*other)) {}
 
     /// Overwrites the held value with the one another `Immortal` holds
     Immortal &operator=(Immortal &&other) noexcept(std::is_nothrow_move_assignable_v<T>) {

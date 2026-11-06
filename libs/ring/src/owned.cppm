@@ -14,6 +14,7 @@ import :policy;
 export namespace ring::owned {
 
 using memory::MoveOnly;
+using memory::Undefined;
 using policy::Ring;
 using result::Err;
 using result::Ok;
@@ -26,7 +27,7 @@ class OwnedStorage
 
   public:
     /// Constructs an empty ringbuffer with capacity C and count 0
-    OwnedStorage() : storage_({}) {}
+    OwnedStorage() = default;
 
     /// Constructs a ringbuffer with capacity C, and count N, of type T
     ///
@@ -48,7 +49,7 @@ class OwnedStorage
         );
 
         std::size_t index = 0;
-        ((this->storage_[index++] = static_cast<T>(args)), ...);
+        (this->storage_[index++].emplace(static_cast<T>(args)), ...);
 
         this->count_ = sizeof...(Args);
         this->writer_ = sizeof...(Args) % C;
@@ -60,7 +61,7 @@ class OwnedStorage
             return Err(policy::Error::Dequeue);
         }
 
-        auto res = std::move(this->storage_[this->reader_]);
+        auto res = this->storage_[this->reader_].take();
         this->reader_ = (this->reader_ + 1) % C;
         --this->count_;
 
@@ -73,7 +74,7 @@ class OwnedStorage
             return Err(policy::Error::Enqueue);
         }
 
-        this->storage_[this->writer_] = std::move(value);
+        this->storage_[this->writer_].emplace(std::move(value));
         this->writer_ = (this->writer_ + 1) % C;
         ++this->count_;
 
@@ -81,7 +82,7 @@ class OwnedStorage
     }
 
   private:
-    std::array<T, C> storage_;
+    std::array<Undefined<T>, C> storage_;
 };
 
 }  // namespace ring::owned
