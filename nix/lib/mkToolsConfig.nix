@@ -11,6 +11,8 @@ let
       Background: Build
     EOF
   '';
+  # TODO: -bugprone-reserved-identifier, -readability-identifier-naming cause a crash on
+  # LLVM 21, need to update to 23 to fix that.
   clangTidy = ''
     cat > ./.clang-tidy <<EOF
     Checks: >
@@ -33,6 +35,8 @@ let
       -cppcoreguidelines-special-member-functions,
       -readability-redundant-declaration,
       -cppcoreguidelines-non-private-member-variables-in-classes,
+      -bugprone-reserved-identifier,
+      -readability-identifier-naming,
 
     CheckOptions:
       readability-identifier-length.MinimumVariableNameLength: 2
