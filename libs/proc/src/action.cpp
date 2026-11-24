@@ -28,7 +28,8 @@ gbox::action::Result<std::unordered_map<std::string, std::string> > Action::exec
     invocation->getFrontendOpts().ProgramAction = clang::frontend::ParseSyntaxOnly;
 
     auto instance = clang::CompilerInstance(invocation);
-    instance.createDiagnostics(*llvm::vfs::getRealFileSystem());
+    instance.createVirtualFileSystem();
+    instance.createDiagnostics();
 
     if (!instance.ExecuteAction(this->action_) ||
         instance.getDiagnostics().hasErrorOccurred()) {

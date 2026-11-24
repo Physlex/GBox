@@ -135,7 +135,7 @@ class Result {
         if constexpr (std::is_void_v<T>) {
             return;
         } else {
-            return std::forward<T>(std::get<OK_INDEX>(this->inner_));
+            return std::forward<T>(*std::get_if<OK_INDEX>(&this->inner_));
         }
     }
 
@@ -150,7 +150,7 @@ class Result {
             std::terminate();
         }
 
-        return std::forward<E>(std::get<ERR_INDEX>(this->inner_));
+        return std::forward<E>(*std::get_if<ERR_INDEX>(&this->inner_));
     }
 
     /// Returns true if the result holds an erroneous value
