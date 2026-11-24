@@ -2,7 +2,7 @@
   description = "gbox monorepo full platform usage example";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.11";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
     flake-utils.url = "github:numtide/flake-utils";
     gbox.url = "../.."; # A real consumer would use: github:user/gbox
   };
