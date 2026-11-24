@@ -41,7 +41,6 @@ static Result<int32_t, Error> doubled(int32_t value) {
 
 /// This should really be something that can be automatically "reinterpreted"
 /// and type-specified
-[[clang::annotate("task")]]
 static inline void hello_msg(const char *msg) {
     printf("Hello, world! Message: %s\n", msg);
 }
