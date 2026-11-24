@@ -2,9 +2,9 @@
 #
 # This file converts a set of globbed source files into tests binaries.
 
-# Selects the build mode. OFF (default): build libraries + app binaries, tests ignored. ON:
-# build libraries + tests, app binaries ignored. The top-level CMakeLists reads this to exclude
-# the inactive set from the `all` target.
+# Selects the build mode. OFF (default): build libraries + app binaries, tests ignored.
+# ON: build libraries + tests, app binaries ignored. The top-level CMakeLists reads this
+# to exclude the inactive set from the `all` target.
 option(GBOX_BUILD_TEST "Build unit tests instead of app binaries" OFF)
 
 function(add_tests)

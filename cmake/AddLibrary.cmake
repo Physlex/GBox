@@ -2,14 +2,14 @@
 #
 # This file declares gbox modules as library and binary targets.
 #
-# Every dependency in the workspace is a module: one built in this tree is `gbox::<name>`, and
-# one brought in from a third-party package is `import::<name>`. `gbox_dependencies()` takes a
-# single uniform list of bare names and resolves each against both namespaces, so call sites do
-# not distinguish between the two.
+# Every dependency in the workspace is a module: one built in this tree is `gbox::<name>`,
+# and one brought in from a third-party package is `import::<name>`. `gbox_dependencies()`
+# takes a single uniform list of bare names and resolves each against both namespaces, so
+# call sites do not distinguish between the two.
 #
-# `gbox_module()` (AddModule.cmake) discovers a directory and globs its sources; the commands
-# here turn what it discovered into targets, and must be called from the module's own
-# CMakeLists.txt so that the `<MODULE>_*` variables are in scope.
+# `gbox_module()` (AddModule.cmake) discovers a directory and globs its sources; the
+# commands here turn what it discovered into targets, and must be called from the module's
+# own CMakeLists.txt so that the `<MODULE>_*` variables are in scope.
 #
 # A module's CMakeLists.txt reads as its targets followed by what those targets need:
 #
@@ -17,11 +17,11 @@
 #     gbox_import(sdl3 PACKAGE SDL3 COMPONENTS SDL3-shared LINK SDL3::SDL3-shared)
 #     gbox_dependencies(runtime core)
 #
-# A directory may declare several libraries and binaries. Dependencies are declared for the
-# directory rather than for one target, so every target in the file receives them.
+# A directory may declare several libraries and binaries. Dependencies are declared for
+# the directory rather than for one target, so every target in the file receives them.
 
-# Resolves each bare module name against the `gbox::` and `import::` namespaces and links the
-# result to TARGET at the given SCOPE. Errors if a name matches neither namespace.
+# Resolves each bare module name against the `gbox::` and `import::` namespaces and links
+# the result to TARGET at the given SCOPE. Errors if a name matches neither namespace.
 function(gbox_link_dependencies TARGET SCOPE)
     foreach(DEPENDENCY IN LISTS ARGN)
         if(TARGET "gbox::${DEPENDENCY}")
@@ -57,8 +57,8 @@ function(gbox_library LIB_NAME)
     target_sources("${TARGET}" PRIVATE ${${MODULE}_SRC})
 
     if(GBLIB_NO_MODULES)
-        # A target property rather than the directory-scope variable, so opting out here cannot
-        # affect anything else configured from the same directory.
+        # A target property rather than the directory-scope variable, so opting out here
+        # cannot affect anything else configured from the same directory.
         set_target_properties("${TARGET}" PROPERTIES CXX_SCAN_FOR_MODULES OFF)
     else()
         target_sources(
@@ -71,8 +71,8 @@ function(gbox_library LIB_NAME)
     endif()
 
     # Public headers are declared as a file set rather than a bare include directory. Both
-    # behave identically in-tree, but only a file set carries the information needed to install
-    # the headers alongside the target.
+    # behave identically in-tree, but only a file set carries the information needed to
+    # install the headers alongside the target.
     if(EXISTS "${${MODULE}_INC_PATH}")
         file(
             GLOB_RECURSE
@@ -96,8 +96,9 @@ function(gbox_library LIB_NAME)
     # The component a library is reachable under downstream. Carried on the target so that
     # gbox_module() can read it back without the name being derived a second time.
     #
-    # EXPORT_NAME is what an export set namespaces, and it defaults to the target's real name
-    # rather than its alias -- without it a consumer would be handed `gbox::gbox_core`.
+    # EXPORT_NAME is what an export set namespaces, and it defaults to the target's real
+    # name rather than its alias -- without it a consumer would be handed
+    # `gbox::gbox_core`.
     set_target_properties("${TARGET}" PROPERTIES
         GBOX_COMPONENT "${LIB_NAME}"
         EXPORT_NAME "${LIB_NAME}"
@@ -107,12 +108,12 @@ function(gbox_library LIB_NAME)
     set_property(DIRECTORY APPEND PROPERTY GBOX_DIR_LIBRARIES "${TARGET}")
 endfunction()
 
-# Declares an in-tree module as a gbox binary. The module's `src/main.cpp` is the entry point;
-# the rest of its sources (which gbox_module() already strips of main.*) come along so a binary
-# may keep private helpers beside main.
+# Declares an in-tree module as a gbox binary. The module's `src/main.cpp` is the entry
+# point; the rest of its sources (which gbox_module() already strips of main.*) come along
+# so a binary may keep private helpers beside main.
 #
-# Binaries are installed as programs but never exported: nothing links a binary, so it carries no
-# imported target and belongs to no component.
+# Binaries are installed as programs but never exported: nothing links a binary, so it
+# carries no imported target and belongs to no component.
 #
 #   INCLUDES   <dir>..     include directories in addition to the module's own inc/
 #   NO_MODULES             opt out of C++20 module scanning for this binary
@@ -134,13 +135,13 @@ function(gbox_binary APP_NAME)
     set_property(DIRECTORY APPEND PROPERTY GBOX_DIR_BINARIES "${TARGET}")
 endfunction()
 
-# Declares the modules that this directory's targets link, by short name. Every library and
-# binary declared in the file receives them, so a directory states its dependencies once no
-# matter how many targets it builds.
+# Declares the modules that this directory's targets link, by short name. Every library
+# and binary declared in the file receives them, so a directory states its dependencies
+# once no matter how many targets it builds.
 #
 # Libraries take them PUBLIC: a module interface unit that re-exports a dependency's
-# declarations makes that dependency part of the library's own interface. Binaries take them
-# PRIVATE, having no interface of their own.
+# declarations makes that dependency part of the library's own interface. Binaries take
+# them PRIVATE, having no interface of their own.
 function(gbox_dependencies)
     get_property(LIBRARIES DIRECTORY PROPERTY GBOX_DIR_LIBRARIES)
     get_property(BINARIES DIRECTORY PROPERTY GBOX_DIR_BINARIES)
@@ -148,8 +149,9 @@ function(gbox_dependencies)
     if(NOT LIBRARIES AND NOT BINARIES)
         message(
           FATAL_ERROR
-          "gbox link ${GBOX_CURRENT_MODULE}: no library or binary declared in this directory, "
-          "call `gbox_library` or `gbox_binary` before declaring dependencies."
+          "gbox link ${GBOX_CURRENT_MODULE}: no library or binary declared in this "
+          "directory, call `gbox_library` or `gbox_binary` before declaring "
+          "dependencies."
         )
     endif()
 
@@ -166,17 +168,19 @@ endfunction()
 
 # Declares a third-party package as a gbox module.
 #
-#   PACKAGE    <pkg>      configuration package to locate, i.e. find_package(<pkg> REQUIRED CONFIG)
+#   PACKAGE    <pkg>      configuration package to locate, i.e.
+#                         find_package(<pkg> REQUIRED CONFIG)
 #   COMPONENTS <comp>..   components to request from PACKAGE
 #   LINK       <target>.. targets the package provides that dependents must link
 #   INCLUDES   <dir>..    additional include directories
 #
-# The include directories and compile definitions a package advertises through the conventional
-# <PKG>_INCLUDE_DIRS and <PKG>_DEFINITIONS variables are picked up automatically, so a package
-# following that convention needs only its PACKAGE and LINK entries.
+# The include directories and compile definitions a package advertises through the
+# conventional <PKG>_INCLUDE_DIRS and <PKG>_DEFINITIONS variables are picked up
+# automatically, so a package following that convention needs only its PACKAGE and LINK
+# entries.
 #
-# Importing a package also declares it a dependency of this directory, since an import is not
-# worth resolving unless something in the directory links it.
+# Importing a package also declares it a dependency of this directory, since an import is
+# not worth resolving unless something in the directory links it.
 function(gbox_import IMPORT_NAME)
     cmake_parse_arguments(GBIMPORT "" "PACKAGE" "LINK;INCLUDES;COMPONENTS" ${ARGN})
 
@@ -187,15 +191,15 @@ function(gbox_import IMPORT_NAME)
     if(GBIMPORT_COMPONENTS AND NOT DEFINED GBIMPORT_PACKAGE)
         message(
           FATAL_ERROR
-          "gbox import ${IMPORT_NAME}: COMPONENTS given without PACKAGE, components can only "
-          "be requested from a package."
+          "gbox import ${IMPORT_NAME}: COMPONENTS given without PACKAGE, components can "
+          "only be requested from a package."
         )
     endif()
 
     if(DEFINED GBIMPORT_PACKAGE)
-        # Imported targets are scoped to the directory that found them, which would put them
-        # out of reach of sibling directories -- test directories in particular, since
-        # gbox_module() adds those alongside the module rather than beneath it.
+        # Imported targets are scoped to the directory that found them, which would put
+        # them out of reach of sibling directories. Test directories in particular,
+        # since gbox_module() adds those alongside the module rather than beneath it.
         set(CMAKE_FIND_PACKAGE_TARGETS_GLOBAL TRUE)
 
         set(FIND_ARGS "${GBIMPORT_PACKAGE}" REQUIRED CONFIG)
@@ -204,12 +208,13 @@ function(gbox_import IMPORT_NAME)
         endif()
         find_package(${FIND_ARGS})
 
-        # A package exports these under its own name or under an upper-cased one; LLVM uses the
-        # former and Clang the latter, so accept whichever is populated.
+        # A package exports these under its own name or under an upper-cased one; LLVM
+        # uses the former and Clang the latter, so accept whichever is populated.
         string(TOUPPER "${GBIMPORT_PACKAGE}" PACKAGE_UPPER)
         foreach(PREFIX IN ITEMS "${GBIMPORT_PACKAGE}" "${PACKAGE_UPPER}")
+            separate_arguments(PREFIX_DEFINITIONS UNIX_COMMAND "${${PREFIX}_DEFINITIONS}")
             list(APPEND INCLUDES ${${PREFIX}_INCLUDE_DIRS})
-            list(APPEND DEFINITIONS ${${PREFIX}_DEFINITIONS})
+            list(APPEND DEFINITIONS ${PREFIX_DEFINITIONS})
         endforeach()
 
         list(REMOVE_DUPLICATES INCLUDES)
@@ -219,8 +224,9 @@ function(gbox_import IMPORT_NAME)
     add_library("${TARGET}" INTERFACE)
     add_library("import::${IMPORT_NAME}" ALIAS "${TARGET}")
 
-    # Exported alongside whichever component links it, where the package namespace applies. An
-    # import therefore arrives downstream as `gbox::<name>` rather than `import::<name>`.
+    # Exported alongside whichever component links it, where the package namespace
+    # applies. An import therefore arrives downstream as `gbox::<name>` rather than
+    # `import::<name>`.
     set_target_properties("${TARGET}" PROPERTIES EXPORT_NAME "${IMPORT_NAME}")
 
     target_link_libraries("${TARGET}" INTERFACE ${GBIMPORT_LINK})
@@ -230,7 +236,11 @@ function(gbox_import IMPORT_NAME)
     target_include_directories("${TARGET}" SYSTEM INTERFACE ${INCLUDES})
 
     set_property(GLOBAL APPEND PROPERTY GBOX_IMPORTS "${IMPORT_NAME}")
-    set_property(GLOBAL PROPERTY "GBOX_IMPORT_${IMPORT_NAME}_PACKAGE" "${GBIMPORT_PACKAGE}")
+
+    set_property(
+      GLOBAL PROPERTY "GBOX_IMPORT_${IMPORT_NAME}_PACKAGE" "${GBIMPORT_PACKAGE}"
+    )
+
     set_property(
       GLOBAL PROPERTY "GBOX_IMPORT_${IMPORT_NAME}_COMPONENTS" "${GBIMPORT_COMPONENTS}"
     )
