@@ -8,7 +8,7 @@
 #include <string>
 #include <unordered_map>
 
-#include "gbox/core/result.hpp"
+import gbox.funky;
 // TODO: Probably should condense this into the current module instead of keeping seperate
 #include "gbox/proc/action/plugins.hpp"
 
@@ -17,11 +17,11 @@ namespace gbox::action {
 /**
  *  @brief This enumerator defines the error kinds avaliable for a given action
  */
-enum class ErrorKind { InvalidArgs, Action };
+enum class ErrorKind : uint8_t { InvalidArgs, Action };
 
 /// Adaptor result alias. Uses the gbox::adaptor::ErrorKind as it's errorfull value.
 template <typename T>
-using Result = gbox::result::Result<T, ErrorKind>;
+using Result = result::Result<T, ErrorKind>;
 
 /// This class implements the action adaptor type
 ///
@@ -32,14 +32,11 @@ class Action {
     /// @brief Constructor for the action
     Action(clang::DiagnosticsEngine &dengine);
 
-    /// @brief Default deconstructor for the compiler action
-    ~Action() = default;
-
     /**
      *  @brief Provided the given arguments, execute the action.
      */
     Result<std::unordered_map<std::string, std::string>> execute(
-        std::vector<const char *> args
+        const std::vector<const char *> &args
     );
 
   private:

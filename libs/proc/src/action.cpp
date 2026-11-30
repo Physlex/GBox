@@ -13,13 +13,11 @@
 #include "llvm/Support/VirtualFileSystem.h"
 
 using namespace gbox::action;
-using namespace gbox::result;
-
-Action::Action(clang::DiagnosticsEngine &dengine)
-    : dengine_(dengine), action_(plugins::ProcMacroAction()) {}
+using namespace result;
+Action::Action(clang::DiagnosticsEngine &dengine) : dengine_(dengine) {}
 
 gbox::action::Result<std::unordered_map<std::string, std::string> > Action::execute(
-    std::vector<const char *> args
+    const std::vector<const char *> &args
 ) {
     auto invocation = std::make_shared<clang::CompilerInvocation>();
     if (!clang::CompilerInvocation::CreateFromArgs(*invocation, args, this->dengine_)) {
@@ -30,7 +28,8 @@ gbox::action::Result<std::unordered_map<std::string, std::string> > Action::exec
     invocation->getFrontendOpts().ProgramAction = clang::frontend::ParseSyntaxOnly;
 
     auto instance = clang::CompilerInstance(invocation);
-    instance.createDiagnostics(*llvm::vfs::getRealFileSystem());
+    instance.createVirtualFileSystem();
+    instance.createDiagnostics();
 
     if (!instance.ExecuteAction(this->action_) ||
         instance.getDiagnostics().hasErrorOccurred()) {
