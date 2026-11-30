@@ -36,5 +36,3 @@ unit:
   stage: test
   script: |
     echo "Building gbox-mono repository unit tests..."
-
-    // TODO: ACTUALLY DO UNIT TESTS IN CI
