@@ -129,6 +129,7 @@ except re.error as exc:
         PATTERN="$PATTERN(?=.*(''${ALTERNATION%|}))"
       fi
 
+      PATTERN="(?=$PWD/)$PATTERN"
       FILTER=(-source-filter "$PATTERN.*")
 
       # Each positional is matched against the source paths in the database, so a path
