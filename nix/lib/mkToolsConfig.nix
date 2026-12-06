@@ -1,4 +1,7 @@
-{ toolchain }:
+{
+  toolchain,
+  ...
+}:
 let
   clangd = ''
     cat > ./.clangd <<EOF
@@ -43,9 +46,5 @@ let
     WarningsAsErrors: '*'
     EOF
   '';
-in {
-  config = ''
-    ${clangd}
-    ${clangTidy}
-  '';
-}
+in
+  "${clangd} ${clangTidy}"

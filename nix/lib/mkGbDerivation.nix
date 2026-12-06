@@ -7,7 +7,7 @@
 # finds them through `find_package(gbox)`.
 { pkgs }:
 let
-  toolchains = import ./toolchains.nix { inherit pkgs; };
+  toolchains = import ../packages/toolchains.nix { inherit pkgs; };
   parts = import ./parts.nix { inherit pkgs; };
 in
 args:
@@ -30,6 +30,6 @@ pkgs.stdenv.mkDerivation ({
   };
 
   buildPhase = "ninja -C build";
-} // (builtins.removeAttrs args [
+} // (removeAttrs args [
   "target" "nativeBuildInputs" "buildInputs" "cmakeFlags"
 ]))
