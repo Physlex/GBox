@@ -2,27 +2,26 @@
   description = "gbox monorepo full platform usage example";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
     flake-utils.url = "github:numtide/flake-utils";
-    gbox.url = "../.."; # A real consumer would use: github:user/gbox
+    gbpkgs.url = "../.."; # A real consumer would use: github:user/gbox
   };
 
   outputs = {
-    nixpkgs,
     flake-utils,
-    gbox,
+    gbpkgs,
     ...
   }:
     flake-utils.lib.eachDefaultSystem (system:
       let
-        gbpkgs = gbox.lib.gbpkgs {
-          inherit system nixpkgs;
-          config.allowUnfreePredicate = pkg: builtins.elem (gbpkgs.lib.getName pkg) [
+        pkgs = import gbpkgs {
+          inherit system;
+          config.allowUnfreePredicate = pkg: builtins.elem (pkgs.lib.getName pkg) [
             "stm32cubemx"
           ];
         };
+        inherit (pkgs) gbox;
 
-        stm32cubef4 = gbpkgs.fetchFromGitHub {
+        stm32cubef4 = pkgs.fetchFromGitHub {
           owner = "STMicroelectronics";
           repo = "STM32CubeF4";
           rev = "v1.28.2";
@@ -31,30 +30,30 @@
         };
 
         target = "arm-none-eabi";
-        toolchain = gbpkgs.gbox.lib.toolchains.${target};
+        toolchain = gbox.toolchains.${target};
 
         cpu = "cortex-m4";
         fpu = "fpv4-sp-d16";
         floatAbi = "hard";
         mcuFlags = "-mthumb -mcpu=${cpu} -mfpu=${fpu} -mfloat-abi=${floatAbi} -fshort-enums";
 
-        gccVersion = builtins.readFile (gbpkgs.runCommand "gcc-ver" {} ''
-          ${gbpkgs.gcc-arm-embedded}/bin/arm-none-eabi-gcc -dumpversion | tr -d '\n' > $out
+        gccVersion = builtins.readFile (pkgs.runCommand "gcc-ver" {} ''
+          ${pkgs.gcc-arm-embedded}/bin/arm-none-eabi-gcc -dumpversion | tr -d '\n' > $out
         '');
 
-        multilibDir = builtins.readFile (gbpkgs.runCommand "multilib-dir" {} ''
-          ${gbpkgs.gcc-arm-embedded}/bin/arm-none-eabi-gcc ${mcuFlags} -print-multi-directory | tr -d '\n' > $out
+        multilibDir = builtins.readFile (pkgs.runCommand "multilib-dir" {} ''
+          ${pkgs.gcc-arm-embedded}/bin/arm-none-eabi-gcc ${mcuFlags} -print-multi-directory | tr -d '\n' > $out
         '');
 
-        gccLibDir = "${gbpkgs.gcc-arm-embedded}/lib/gcc/arm-none-eabi/${gccVersion}/${multilibDir}";
-        armLibDir = "${gbpkgs.gcc-arm-embedded}/arm-none-eabi/lib/${multilibDir}";
+        gccLibDir = "${pkgs.gcc-arm-embedded}/lib/gcc/arm-none-eabi/${gccVersion}/${multilibDir}";
+        armLibDir = "${pkgs.gcc-arm-embedded}/arm-none-eabi/lib/${multilibDir}";
       in {
-        packages.default = gbpkgs.stdenv.mkDerivation {
+        packages.default = pkgs.stdenv.mkDerivation {
           pname = "firmware";
           version = "0.1.0";
           src = ./.;
 
-          nativeBuildInputs = toolchain.nativeBuildInputs ++ (with gbpkgs; [
+          nativeBuildInputs = toolchain.nativeBuildInputs ++ (with pkgs; [
             stm32cubemx
             xvfb-run
             openocd
@@ -99,9 +98,9 @@
           '';
         };
 
-        devShells.default = gbpkgs.gbox.lib.mkShell {
+        devShells.default = gbox.lib.mkShell {
           inherit toolchain;
-          nativeBuildInputs = with gbpkgs; [ stm32cubemx xvfb-run ];
+          nativeBuildInputs = with pkgs; [ stm32cubemx xvfb-run ];
         };
       });
 }

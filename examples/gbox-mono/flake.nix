@@ -2,22 +2,21 @@
   description = "gbox monorepo full platform usage example";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
     flake-utils.url = "github:numtide/flake-utils";
-    gbox.url = "../.."; # A real consumer would use: github:user/gbox
+    gbpkgs.url = "../.."; # A real consumer would use: github:user/gbox
   };
 
   outputs = {
-    nixpkgs,
     flake-utils,
-    gbox,
+    gbpkgs,
     ...
   }:
     flake-utils.lib.eachDefaultSystem (system:
       let
-        gbpkgs = gbox.lib.gbpkgs { inherit system nixpkgs; };
+        pkgs = import gbpkgs { inherit system; };
+        inherit (pkgs) gbox;
       in {
-        packages.default = gbpkgs.mkGbDerivation {
+        packages.default = gbox.lib.mkGbDerivation {
           pname = "ex-app-loop";
           version = "0.1.0";
           src = ./.;
@@ -29,9 +28,9 @@
           '';
         };
 
-        devShells.default = gbpkgs.gbox.lib.mkShell {
-          toolchain = gbpkgs.gbox.toolchain;
-          buildInputs = [ gbpkgs.gbox.modules ];
+        devShells.default = gbox.lib.mkShell {
+          toolchain = gbox.toolchain;
+          buildInputs = [ gbox.modules ];
         };
       });
 }

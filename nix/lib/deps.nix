@@ -1,7 +1,10 @@
-# The third-party packages the workspace builds against, beyond what a gbox toolchain carries.
-# Add a dependency here to give it to the package and the development shell at once.
-{ pkgs }:
+# TODO: Refactor away from a monolithic application so we don't have to list global
+# depdencies...
 {
-  buildInputs = [ pkgs.sdl3 ];
+  sdl3,
+  microlog,
+  ...
+}: {
+  buildInputs = [ sdl3 microlog ];
   nativeBuildInputs = [ ];
 }

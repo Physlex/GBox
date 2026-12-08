@@ -11,7 +11,7 @@ repos:
       exclude: ^examples/stm32f446/gen/
     - id: clang-tidy
       name: clang-tidy
-      entry: run-clang-tidy -p build -quiet -source-filter '(?!.*/test/).*'
+      entry: bash -c 'run-clang-tidy -p build -quiet -source-filter "(?=$PWD/)(?!.*/test/).*"'
       language: system
       stages: [pre-push]
       pass_filenames: false

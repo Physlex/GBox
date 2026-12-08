@@ -1,21 +1,27 @@
-# nixpkgs for `system`, with gbox attached. Downstream flakes get this from `gbox.lib.gbpkgs`
-# and use it wherever they would have used nixpkgs.
-{ system, nixpkgs, config ? { }, }:
-
+{
+  nixpkgs,
+  system,
+  config ? { },
+  ...
+}:
 let
-  pkgs = import nixpkgs { inherit system config; };
+  gboxOverlay = final: prev: {
+    microlog = final.callPackage ./packages/microlog.nix { };
+    duck = final.callPackage ./packages/duck.nix { };
+    gbpkgs = final;
 
-  gblib = import ./lib { inherit pkgs; };
-
-  toolchain = gblib.mkToolchain { target = system; };
-in
-pkgs // {
-  gbox = {
-    inherit toolchain;
-
-    modules = gblib.parts { inherit toolchain; };
-    lib = gblib;
+    gbox = let
+      lib = import ./lib { gbpkgs = final; };
+      toolchain = lib.mkToolchain { target = system; };
+      toolsConfig = lib.mkToolsConfig { inherit toolchain; };
+    in {
+      inherit toolchain lib toolsConfig;
+      toolchains = final.callPackage ./packages/toolchains.nix { inherit (lib) mkToolchain; };
+      modules = lib.parts { inherit toolchain; };
+    };
   };
-
-  inherit (gblib) mkGbDerivation;
-}
+in
+  import nixpkgs {
+    inherit system config;
+    overlays = [ gboxOverlay ];
+  }
