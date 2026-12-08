@@ -1,1 +1,0 @@
-//! This module implements the display server, for applications which have a window
