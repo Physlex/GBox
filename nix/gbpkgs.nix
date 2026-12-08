@@ -1,6 +1,6 @@
 {
-  system,
   nixpkgs,
+  system,
   config ? { },
   ...
 }:
@@ -16,7 +16,7 @@ let
       toolsConfig = lib.mkToolsConfig { inherit toolchain; };
     in {
       inherit toolchain lib toolsConfig;
-      toolchains = final.callPackage ./toolchains.nix { };
+      toolchains = final.callPackage ./packages/toolchains.nix { inherit (lib) mkToolchain; };
       modules = lib.parts { inherit toolchain; };
     };
   };

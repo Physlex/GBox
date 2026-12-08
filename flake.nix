@@ -13,7 +13,7 @@
   }:
     flake-utils.lib.eachDefaultSystem (system:
       let
-        gbpkgs = import ./nix/gbpkgs.nix { inherit system nixpkgs; };
+        gbpkgs = import ./. { inherit system nixpkgs; };
         inherit (gbpkgs) gbox;
       in {
         packages.default = gbox.modules;
